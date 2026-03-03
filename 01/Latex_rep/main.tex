@@ -1,0 +1,181 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\lstset{
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    backgroundcolor=\color{gray!10},
+    xleftmargin=2em,
+    framexleftmargin=1.5em
+}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+
+{\Large\textsc{University of Innsbruck}\\[0.3cm]}
+{\large Department of Computer Science\\[1.5cm]}
+
+\rule{\textwidth}{0.4pt}\\[0.5cm]
+{\LARGE\bfseries Assignment 1}\\[0.3cm]
+\rule{\textwidth}{0.4pt}\\[1.5cm]
+
+{\Large\textsc{Parallel Programming}\\[0.2cm]}
+{\large 703078 -- SS 2026\\[2cm]}
+
+{\large
+\begin{tabular}{ll}
+Aaron Gro\ss{} & csbb4795 \\
+Michael Prokop & csbb5263 \\
+\end{tabular}
+}
+
+\vfill
+{\large March 2026}
+\end{titlepage}
+
+%=============================================================================
+\section{Exercise 1: SLURM Job Submission}
+%=============================================================================
+
+\subsection{Job Management}
+
+SLURM provides the following commands for managing jobs:
+\begin{itemize}
+    \item \texttt{sbatch <script>} -- submit a batch job, returns a job ID
+    \item \texttt{squeue} / \texttt{squ} -- show queued and running jobs
+    \item \texttt{scancel <job\_id>} -- cancel a job
+    \item \texttt{srun --pty bash} -- start an interactive shell on a compute node
+\end{itemize}
+
+\subsection{Submission Script}
+
+The following job script runs \texttt{/bin/hostname} on a compute node:
+
+\begin{lstlisting}[language=bash]
+#!/bin/bash
+#SBATCH --partition=lva
+#SBATCH --job-name jobname_test
+#SBATCH --output=output.log
+#SBATCH --ntasks=1
+#SBATCH --ntasks-per-node=1
+#SBATCH --exclusive
+/bin/hostname
+\end{lstlisting}
+
+Usage: submit with \texttt{sbatch job.sh}, check status with \texttt{squ}, cancel with \texttt{scancel <id>}.
+
+\subsection{5 Most Important SLURM Parameters}
+
+\begin{table}[ht!]
+\centering
+\small
+\begin{tabular}{@{}llp{2.5cm}p{5cm}@{}}
+\toprule
+\textbf{Parameter} & \textbf{Description} & \textbf{Values} & \textbf{Effect} \\
+\midrule
+\texttt{--partition} & Job queue & \texttt{lva}, \texttt{default} & Selects which nodes the job runs on \\
+\texttt{--job-name} & Job label & Any string & Identifies the job in \texttt{squeue} \\
+\texttt{--output} & Stdout redirect & File path & Captures output (default: \texttt{slurm-<id>.out}) \\
+\texttt{--ntasks} & Task count & Integer $\geq 1$ & Number of processes / MPI ranks \\
+\texttt{--exclusive} & Reserve full node & Flag & No sharing; essential for benchmarking \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Running in Parallel}
+
+\begin{lstlisting}[language=bash]
+module load gcc/12.2.0-gcc-8.5.0-p4pe45v
+gcc -fopenmp -o my_program my_program.c
+export OMP_NUM_THREADS=12
+./my_program
+\end{lstlisting}
+
+Use \texttt{--cpus-per-task=12} in the job script to request cores for OpenMP. For MPI parallelism, \texttt{--ntasks} controls the process count and \texttt{srun} launches them.
+
+\vspace{1cm}
+%=============================================================================
+\section{Exercise 2: Hardware Characterization (hwloc)}
+%=============================================================================
+
+\subsection{lstopo Output}
+
+The hardware topology was obtained by running:
+\begin{lstlisting}[language=bash]
+module load hwloc
+lstopo --of ascii
+\end{lstlisting}
+The full ASCII output is included in \texttt{lstopo\_output.txt}.
+
+\subsection{Interpretation}
+
+The lstopo output shows a dual-socket system with the following structure:
+
+\textbf{CPUs and Cores:}
+The system has 2 sockets (packages), each containing one Intel Xeon X5650 with 6 physical cores. This gives 12 physical cores total. Hyper-Threading is enabled, so each core exposes 2 processing units (PUs), resulting in 24 logical processors.
+
+\textbf{Memory (RAM):}
+lstopo reports 62\,GB total RAM, split into two NUMA nodes of approximately 31\,GB each. The official LCC3 documentation states 48\,GB per compute node -- the difference is because this was run on the login node, which has more memory.
+
+\textbf{NUMA:}
+There are two NUMANodes because each socket has its own integrated memory controller with its own DDR3 memory. Accessing memory attached to the local socket is faster than accessing remote memory, which has to cross the QPI (QuickPath Interconnect, running at 6.4\,GT/s) between the two sockets. This is what makes the architecture ``Non-Uniform Memory Access''.
+
+\textbf{Caches:}
+
+\begin{table}[ht!]
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Level} & \textbf{Size} & \textbf{Scope} \\
+\midrule
+L1d (data) & 32\,KB & Per core \\
+L1i (instruction) & 32\,KB & Per core \\
+L2 & 256\,KB & Per core \\
+L3 & 12\,MB & Per socket (shared by all 6 cores) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{I/O Devices:}
+The output also shows network interfaces (Ethernet: \texttt{eno1}, \texttt{eno2}), an InfiniBand adapter (\texttt{ib0} / \texttt{mlx4\_0}) for high-speed inter-node communication, and a 135\,GB local disk (\texttt{sda}).
+
+\subsection{Maximum Threads}
+
+2 sockets $\times$ 6 cores $\times$ 2 threads (HT) = \textbf{24 threads maximum}.
+
+For compute-bound workloads, 12 threads (one per physical core) often performs better than 24, since Hyper-Threading shares execution resources within a core.
+
+\subsection{Comparison with Intel Documentation}
+
+\begin{table}[ht!]
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Property} & \textbf{Intel Docs} & \textbf{lstopo} \\
+\midrule
+Cores per socket & 6 & 6 \\
+Threads per socket & 12 & 12 PUs \\
+Sockets & -- & 2 \\
+L3 Cache & 12\,MB & 12\,MB per socket \\
+Base frequency & 2.66\,GHz & -- (not shown) \\
+Max turbo & 3.06\,GHz & -- (not shown) \\
+RAM & Max 288\,GB (DDR3) & 62\,GB installed \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The lstopo observations match the Intel X5650 specifications. The only difference is the RAM amount (62\,GB vs.\ 48\,GB in the LCC3 docs), since lstopo was run on the login node which has a different memory configuration than the compute nodes.
+
+\end{document}
