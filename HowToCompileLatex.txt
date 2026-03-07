@@ -1,0 +1,1 @@
+/scratch/cb761055/.TinyTeX/bin/x86_64-linux/pdflatex -interaction=nonstopmode main.tex
