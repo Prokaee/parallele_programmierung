@@ -1,0 +1,194 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\lstset{
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    backgroundcolor=\color{gray!10},
+    xleftmargin=2em,
+    framexleftmargin=1.5em
+}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+
+{\Large\textsc{University of Innsbruck}\\[0.3cm]}
+{\large Department of Computer Science\\[1.5cm]}
+
+\rule{\textwidth}{0.4pt}\\[0.5cm]
+{\LARGE\bfseries Assignment 2}\\[0.3cm]
+\rule{\textwidth}{0.4pt}\\[1.5cm]
+
+{\Large\textsc{Parallel Programming}\\[0.2cm]}
+{\large 703078 -- SS 2026\\[2cm]}
+
+{\large
+\begin{tabular}{ll}
+Aaron Groß & TODO \\
+Michael Prokop & csbb5263 \\
+\end{tabular}
+}
+
+\vfill
+{\large March 2026}
+\end{titlepage}
+
+% ======================================================================
+\section{Exercise 1: Comparing Parallel Implementations}
+% ======================================================================
+
+\subsection{Setup}
+
+Three OpenMP programs that compute the sum $\sum_{i=0}^{N-1} 1 = N$ with $N = 64 \cdot 1024^2 = 67\,108\,864$ were compiled and benchmarked on the LCC3 cluster using 1--12 threads.
+Two compilation configurations were tested:
+\begin{itemize}
+  \item \textbf{No optimization:} \texttt{gcc -fopenmp}
+  \item \textbf{With optimization:} \texttt{gcc -fopenmp -O3 -march=native}
+\end{itemize}
+
+The three programs differ in their synchronization strategy:
+
+\begin{description}
+  \item[\texttt{slow.c}] Uses \texttt{\#pragma omp critical} inside every loop iteration.
+    Every single increment is protected by a mutex lock, causing extreme contention.
+  \item[\texttt{medium.c}] Uses \texttt{\#pragma omp atomic} inside every loop iteration.
+    Atomic operations are cheaper than critical sections (hardware-level CAS instead of OS-level mutex) but still cause contention when executed $N$ times.
+  \item[\texttt{fast.c}] Each thread accumulates into a local variable; only a single
+    \texttt{\#pragma omp critical} at the end merges the partial sums. Synchronization overhead is $\mathcal{O}(p)$ instead of $\mathcal{O}(N)$.
+\end{description}
+
+% ------------------------------------------------------------------
+\subsection{Results}
+% ------------------------------------------------------------------
+
+\begin{table}[h]
+\centering
+\caption{Execution times in seconds (without optimization / with \texttt{-O3 -march=native}).}
+\label{tab:results}
+\begin{tabular}{r S[table-format=2.4] S[table-format=2.4] S[table-format=1.4] S[table-format=1.4] S[table-format=1.4] S[table-format=1.4]}
+\toprule
+& \multicolumn{2}{c}{\texttt{slow} [s]} & \multicolumn{2}{c}{\texttt{medium} [s]} & \multicolumn{2}{c}{\texttt{fast} [s]} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
+{Threads} & {no opt} & {\texttt{-O3}} & {no opt} & {\texttt{-O3}} & {no opt} & {\texttt{-O3}} \\
+\midrule
+ 1 &  0.9658 &  0.9656 & 0.4173 & 0.4172 & 0.1551 & 0.0000 \\
+ 2 &  3.3507 &  3.0464 & 1.5603 & 1.6620 & 0.0777 & 0.0001 \\
+ 3 &  4.3578 &  5.0930 & 1.7168 & 1.9027 & 0.0518 & 0.0001 \\
+ 4 &  4.2595 &  5.0103 & 1.8171 & 2.0436 & 0.0393 & 0.0002 \\
+ 6 & 10.4059 & 10.5631 & 2.1583 & 2.3460 & 0.0270 & 0.0003 \\
+ 8 & 11.2047 & 11.6788 & 2.0405 & 2.1756 & 0.0204 & 0.0003 \\
+12 & 12.6538 & 13.0385 & 1.7906 & 1.9672 & 0.0138 & 0.0004 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.85\textwidth]{plot_time_no_opt.pdf}
+  \caption{Execution time vs.\ number of threads (without optimization).}
+  \label{fig:time}
+\end{figure}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.85\textwidth]{plot_speedup.pdf}
+  \caption{Speedup $S(p) = T_1 / T_p$ vs.\ number of threads (without optimization).}
+  \label{fig:speedup}
+\end{figure}
+
+% ------------------------------------------------------------------
+\subsection{Discussion}
+% ------------------------------------------------------------------
+
+\paragraph{Observed effects.}
+\begin{itemize}
+  \item \textbf{\texttt{slow.c}} becomes \emph{slower} with more threads.
+    The \texttt{critical} section serializes all $N$ iterations; more threads means more mutex contention.
+
+  \item \textbf{\texttt{medium.c}} also becomes slower.
+    \texttt{atomic} is lighter than a full mutex, so it is ${\sim}2\times$ faster than \texttt{slow}, but contention on the shared variable still prevents any speedup.
+
+  \item \textbf{\texttt{fast.c}} achieves near-linear speedup ($S(12) \approx 11.2$, efficiency ${\sim}94\%$) by accumulating locally and synchronizing only once at the end.
+
+  \item \textbf{Effect of \texttt{-O3}:}
+    For \texttt{slow} and \texttt{medium}, optimization has almost no effect (bottleneck is synchronization).
+    For \texttt{fast}, the compiler replaces the loop with a constant, reducing time to $< 0.001\,$s.
+\end{itemize}
+
+\paragraph{Measurement stability.}
+Measurements on LCC3 are expected to be stable due to dedicated SLURM nodes.
+Small absolute times (\texttt{fast}, ${\sim}10\,$ms) are more sensitive to jitter than large ones (\texttt{slow}).
+
+% ======================================================================
+\section{Exercise 2: Amdahl's Law}
+% ======================================================================
+
+\subsection{Definition of Speedup}
+
+The speedup of a parallel program using $p$ processors is defined as:
+\[
+  S(p) = \frac{T_1}{T_p}
+\]
+where $T_1$ is the execution time on a single processor and $T_p$ is the execution time on $p$ processors.
+
+\subsection{Amdahl's Law}
+
+Amdahl's Law states that the maximum speedup of a program is limited by its sequential (non-parallelizable) fraction $f$:
+\[
+  S(p) = \frac{1}{f + \frac{1-f}{p}}
+\]
+In words: even if we use infinitely many processors, the sequential portion $f$ of the program can never be sped up. This means there is a hard upper bound $S_{\max} = 1/f$ on the achievable speedup, regardless of how many cores are available. This is significant because it shows that even small sequential fractions severely limit scalability.
+
+\subsection{Speedup with 10\% Sequential Fraction}
+
+Given $f = 0.1$:
+\[
+  S(6) = \frac{1}{0.1 + \frac{0.9}{6}} = \frac{1}{0.1 + 0.15} = \frac{1}{0.25} = 4.0
+\]
+\[
+  S(\infty) = \frac{1}{0.1} = 10.0
+\]
+
+\subsection{Speedup with 20\% Sequential Fraction}
+
+Given $f = 0.2$:
+\[
+  S(6) = \frac{1}{0.2 + \frac{0.8}{6}} = \frac{1}{0.2 + 0.1\overline{3}} = \frac{1}{0.\overline{3}} = 3.0
+\]
+\[
+  S(\infty) = \frac{1}{0.2} = 5.0
+\]
+
+\subsection{Maximum Sequential Fraction for Speedup 10 with 64 Cores}
+
+We require $S(64) \geq 10$:
+\[
+  10 = \frac{1}{f + \frac{1-f}{64}}
+\]
+Solving for $f$:
+\begin{align*}
+  f + \frac{1-f}{64} &= \frac{1}{10} \\
+  f - \frac{f}{64} + \frac{1}{64} &= \frac{1}{10} \\
+  f \cdot \frac{63}{64} &= \frac{1}{10} - \frac{1}{64} = \frac{64 - 10}{640} = \frac{54}{640} = \frac{27}{320} \\
+  f &= \frac{27}{320} \cdot \frac{64}{63} = \frac{27}{315} = \frac{3}{35} \approx 0.0857
+\end{align*}
+The sequential fraction can be at most $\approx 8.57\%$.
+
+Note: the time complexity $\mathcal{O}(n^3)$ does not affect this calculation, since Amdahl's Law depends only on the \emph{fraction} of sequential work, not on the absolute amount.
+
+\end{document}

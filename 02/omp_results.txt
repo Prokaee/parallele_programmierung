@@ -1,0 +1,46 @@
+Compiling codes...
+Compilation finished. Starting benchmarks...
+
+========== Running slow ==========
+Threads:  1 | sum: 67108864, time: 0.9658 seconds
+Threads:  2 | sum: 67108864, time: 3.3507 seconds
+Threads:  3 | sum: 67108864, time: 4.3578 seconds
+Threads:  4 | sum: 67108864, time: 4.2595 seconds
+Threads:  5 | sum: 67108864, time: 5.1270 seconds
+Threads:  6 | sum: 67108864, time: 10.4059 seconds
+Threads:  7 | sum: 67108864, time: 10.9090 seconds
+Threads:  8 | sum: 67108864, time: 11.2047 seconds
+Threads:  9 | sum: 67108864, time: 11.9700 seconds
+Threads: 10 | sum: 67108864, time: 12.6891 seconds
+Threads: 11 | sum: 67108864, time: 12.3435 seconds
+Threads: 12 | sum: 67108864, time: 12.6538 seconds
+
+========== Running medium ==========
+Threads:  1 | sum: 67108864, time: 0.4173 seconds
+Threads:  2 | sum: 67108864, time: 1.5603 seconds
+Threads:  3 | sum: 67108864, time: 1.7168 seconds
+Threads:  4 | sum: 67108864, time: 1.8171 seconds
+Threads:  5 | sum: 67108864, time: 1.9243 seconds
+Threads:  6 | sum: 67108864, time: 2.1583 seconds
+Threads:  7 | sum: 67108864, time: 2.0211 seconds
+Threads:  8 | sum: 67108864, time: 2.0405 seconds
+Threads:  9 | sum: 67108864, time: 1.9829 seconds
+Threads: 10 | sum: 67108864, time: 2.0051 seconds
+Threads: 11 | sum: 67108864, time: 2.1475 seconds
+Threads: 12 | sum: 67108864, time: 1.7906 seconds
+
+========== Running fast ==========
+Threads:  1 | sum: 67108864, time: 0.1551 seconds
+Threads:  2 | sum: 67108864, time: 0.0777 seconds
+Threads:  3 | sum: 67108864, time: 0.0518 seconds
+Threads:  4 | sum: 67108864, time: 0.0393 seconds
+Threads:  5 | sum: 67108864, time: 0.0323 seconds
+Threads:  6 | sum: 67108864, time: 0.0270 seconds
+Threads:  7 | sum: 67108864, time: 0.0233 seconds
+Threads:  8 | sum: 67108864, time: 0.0204 seconds
+Threads:  9 | sum: 67108864, time: 0.0184 seconds
+Threads: 10 | sum: 67108864, time: 0.0164 seconds
+Threads: 11 | sum: 67108864, time: 0.0150 seconds
+Threads: 12 | sum: 67108864, time: 0.0138 seconds
+
+Benchmark complete!

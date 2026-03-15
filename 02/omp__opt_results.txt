@@ -1,0 +1,46 @@
+Compiling optimized codes...
+Compilation finished. Starting benchmarks...
+
+========== Running slow ==========
+Threads:  1 | Time: sum: 67108864, time: 0.9656 seconds
+Threads:  2 | Time: sum: 67108864, time: 3.0464 seconds
+Threads:  3 | Time: sum: 67108864, time: 5.0930 seconds
+Threads:  4 | Time: sum: 67108864, time: 5.0103 seconds
+Threads:  5 | Time: sum: 67108864, time: 4.9167 seconds
+Threads:  6 | Time: sum: 67108864, time: 10.5631 seconds
+Threads:  7 | Time: sum: 67108864, time: 12.2574 seconds
+Threads:  8 | Time: sum: 67108864, time: 11.6788 seconds
+Threads:  9 | Time: sum: 67108864, time: 12.3813 seconds
+Threads: 10 | Time: sum: 67108864, time: 12.6694 seconds
+Threads: 11 | Time: sum: 67108864, time: 12.9335 seconds
+Threads: 12 | Time: sum: 67108864, time: 13.0385 seconds
+
+========== Running medium ==========
+Threads:  1 | Time: sum: 67108864, time: 0.4172 seconds
+Threads:  2 | Time: sum: 67108864, time: 1.6620 seconds
+Threads:  3 | Time: sum: 67108864, time: 1.9027 seconds
+Threads:  4 | Time: sum: 67108864, time: 2.0436 seconds
+Threads:  5 | Time: sum: 67108864, time: 2.1044 seconds
+Threads:  6 | Time: sum: 67108864, time: 2.3460 seconds
+Threads:  7 | Time: sum: 67108864, time: 2.5173 seconds
+Threads:  8 | Time: sum: 67108864, time: 2.1756 seconds
+Threads:  9 | Time: sum: 67108864, time: 2.2493 seconds
+Threads: 10 | Time: sum: 67108864, time: 2.1427 seconds
+Threads: 11 | Time: sum: 67108864, time: 1.9873 seconds
+Threads: 12 | Time: sum: 67108864, time: 1.9672 seconds
+
+========== Running fast ==========
+Threads:  1 | Time: sum: 67108864, time: 0.0000 seconds
+Threads:  2 | Time: sum: 67108864, time: 0.0001 seconds
+Threads:  3 | Time: sum: 67108864, time: 0.0001 seconds
+Threads:  4 | Time: sum: 67108864, time: 0.0002 seconds
+Threads:  5 | Time: sum: 67108864, time: 0.0002 seconds
+Threads:  6 | Time: sum: 67108864, time: 0.0003 seconds
+Threads:  7 | Time: sum: 67108864, time: 0.0002 seconds
+Threads:  8 | Time: sum: 67108864, time: 0.0003 seconds
+Threads:  9 | Time: sum: 67108864, time: 0.0003 seconds
+Threads: 10 | Time: sum: 67108864, time: 0.0003 seconds
+Threads: 11 | Time: sum: 67108864, time: 0.0004 seconds
+Threads: 12 | Time: sum: 67108864, time: 0.0004 seconds
+
+Benchmark complete!
