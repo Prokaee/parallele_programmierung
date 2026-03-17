@@ -1,4 +1,4 @@
-CFLAGS = -std=gnu11 -Wall -Wextra -lm
+CFLAGS = -std=gnu11 -Wall -Wextra -O3 -march=westmere -ffast-math -lm
 
 .PHONY: all
 all: mandelbrot

@@ -1,0 +1,122 @@
+rm -f false_sharing false_sharing_2
+/usr/site/hpc/spack/v0.19-lcc3-20230919/opt/spack/linux-rocky8-westmere/gcc-8.5.0/gcc-12.2.0-p4pe45vebc7w5leppo2eeesyakewpbxf/bin/gcc -std=gnu11 -Wall -Werror -Wextra -fopenmp -O3    false_sharing.c   -o false_sharing
+/usr/site/hpc/spack/v0.19-lcc3-20230919/opt/spack/linux-rocky8-westmere/gcc-8.5.0/gcc-12.2.0-p4pe45vebc7w5leppo2eeesyakewpbxf/bin/gcc -std=gnu11 -Wall -Werror -Wextra -fopenmp -O3    false_sharing_2.c   -o false_sharing_2
+=== Same socket (cores 0-5) ===
+--- false_sharing ---
+Total sum: 600000000
+Time taken: 0.311853 seconds
+Total sum: 600000000
+Time taken: 0.311485 seconds
+Total sum: 600000000
+Time taken: 0.311606 seconds
+--- false_sharing_2 ---
+Total sum: 600000000
+Time taken: 0.205793 seconds
+Total sum: 600000000
+Time taken: 0.205930 seconds
+Total sum: 600000000
+Time taken: 0.205984 seconds
+
+=== Cross socket (cores 0,1,2 + 6,7,8) ===
+--- false_sharing ---
+Total sum: 600000000
+Time taken: 0.390079 seconds
+Total sum: 600000000
+Time taken: 0.390284 seconds
+Total sum: 600000000
+Time taken: 0.389773 seconds
+--- false_sharing_2 ---
+Total sum: 600000000
+Time taken: 0.205776 seconds
+Total sum: 600000000
+Time taken: 0.205624 seconds
+Total sum: 600000000
+Time taken: 0.205893 seconds
+
+=== perf stat general ===
+--- false_sharing ---
+Total sum: 600000000
+Time taken: 0.313813 seconds
+
+ Performance counter stats for './false_sharing 100000000':
+
+          1,807.04 msec task-clock:u              #    5.703 CPUs utilized          
+                 0      context-switches:u        #    0.000 /sec                   
+                 0      cpu-migrations:u          #    0.000 /sec                   
+                80      page-faults:u             #   44.271 /sec                   
+     5,245,102,479      cycles:u                  #    2.903 GHz                      (83.38%)
+     4,064,096,239      stalled-cycles-frontend:u #   77.48% frontend cycles idle     (83.18%)
+       689,532,486      stalled-cycles-backend:u  #   13.15% backend cycles idle      (66.74%)
+     2,407,968,125      instructions:u            #    0.46  insn per cycle         
+                                                  #    1.69  stalled cycles per insn  (83.40%)
+       602,263,264      branches:u                #  333.287 M/sec                    (83.40%)
+             6,803      branch-misses:u           #    0.00% of all branches          (83.35%)
+
+       0.316850109 seconds time elapsed
+
+       1.789528000 seconds user
+       0.001988000 seconds sys
+
+
+
+--- false_sharing_2 ---
+Total sum: 600000000
+Time taken: 0.207654 seconds
+
+ Performance counter stats for './false_sharing_2 100000000':
+
+          1,246.41 msec task-clock:u              #    5.916 CPUs utilized          
+                 0      context-switches:u        #    0.000 /sec                   
+                 0      cpu-migrations:u          #    0.000 /sec                   
+                80      page-faults:u             #   64.184 /sec                   
+     3,616,558,142      cycles:u                  #    2.902 GHz                      (83.41%)
+     2,431,008,310      stalled-cycles-frontend:u #   67.22% frontend cycles idle     (83.15%)
+       656,015,562      stalled-cycles-backend:u  #   18.14% backend cycles idle      (66.30%)
+     2,406,981,308      instructions:u            #    0.67  insn per cycle         
+                                                  #    1.01  stalled cycles per insn  (83.15%)
+       601,748,554      branches:u                #  482.784 M/sec                    (83.61%)
+             4,410      branch-misses:u           #    0.00% of all branches          (83.55%)
+
+       0.210700484 seconds time elapsed
+
+       1.233035000 seconds user
+       0.002970000 seconds sys
+
+
+
+=== perf cache events ===
+--- false_sharing ---
+Total sum: 600000000
+Time taken: 0.311844 seconds
+
+ Performance counter stats for './false_sharing 100000000':
+
+        16,802,236      L1-dcache-load-misses:u                                     
+         7,203,219      L1-dcache-store-misses:u                                    
+               139      LLC-load-misses:u                                           
+                78      LLC-store-misses:u                                          
+
+       0.314794184 seconds time elapsed
+
+       1.787088000 seconds user
+       0.003958000 seconds sys
+
+
+
+--- false_sharing_2 ---
+Total sum: 600000000
+Time taken: 0.206274 seconds
+
+ Performance counter stats for './false_sharing_2 100000000':
+
+            10,952      L1-dcache-load-misses:u                                     
+             1,005      L1-dcache-store-misses:u                                    
+               469      LLC-load-misses:u                                           
+               106      LLC-store-misses:u                                          
+
+       0.209363865 seconds time elapsed
+
+       1.234912000 seconds user
+       0.000988000 seconds sys
+
+
