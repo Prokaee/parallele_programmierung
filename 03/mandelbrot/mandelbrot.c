@@ -30,7 +30,7 @@ void calc_mandelbrot(uint8_t image[Y][X]) {
 			double x2 = 0.0, y2 = 0.0; // precomputed x² and y² to avoid redundant mults
 			int iteration = 0;
 
-			// Iterate z = z² + c until |z| > 2 (escaped) or max iterations reached
+			// pseudo
 			while (x2 + y2 <= 4.0 && iteration < MAX_ITER) {
 				y = 2.0 * x * y + cy;   // imag part of z² + c: 2xy + cy
 				x = x2 - y2 + cx;       // real part of z² + c: x² - y² + cx
