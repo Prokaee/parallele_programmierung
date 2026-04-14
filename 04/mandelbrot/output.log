@@ -1,0 +1,18 @@
+rm -f mandelbrot mandelbrot.png
+cc -std=gnu11 -Wall -Wextra -O3 -march=westmere -ffast-math -lpthread -lm    mandelbrot.c   -o mandelbrot
+=== Mandelbrot pthread benchmark ===
+Threads: 1, Time: 4.8898 seconds
+Threads: 1, Time: 4.8833 seconds
+Threads: 1, Time: 4.8782 seconds
+Threads: 2, Time: 4.0519 seconds
+Threads: 2, Time: 4.0531 seconds
+Threads: 2, Time: 4.0526 seconds
+Threads: 4, Time: 2.4575 seconds
+Threads: 4, Time: 2.4594 seconds
+Threads: 4, Time: 2.4869 seconds
+Threads: 8, Time: 1.3253 seconds
+Threads: 8, Time: 1.3229 seconds
+Threads: 8, Time: 1.3232 seconds
+Threads: 12, Time: 0.9020 seconds
+Threads: 12, Time: 0.9021 seconds
+Threads: 12, Time: 0.9174 seconds
